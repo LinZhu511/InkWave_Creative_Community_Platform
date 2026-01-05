@@ -1,0 +1,147 @@
+/* --- 发现广场整体布局 --- */
+.discovery-feed {
+    display: grid;
+    /* 自动填充列：每列最小 200px，如果屏幕宽会自动增加列数 */
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
+    gap: 20px;
+    padding: 20px 0;
+}
+
+/* --- 帖子卡片基础样式 --- */
+.post-card {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden; /* 核心：防止图片超出边框，并确保圆角生效 */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.post-card:hover {
+    transform: translateY(-5px); /* 鼠标悬停时轻微上浮 */
+}
+
+/* --- 图片大小控制 --- */
+.post-card img {
+    width: 100%;        /* 宽度撑满卡片 */
+    height: 200px;      /* 统一高度，解决图片巨大的问题 */
+    object-fit: cover;  /* 核心：等比例裁剪图片，防止拉伸变形 */
+    display: block;
+}
+
+/* --- 卡片文字信息区 --- */
+.post-card-info {
+    padding: 12px;
+}
+
+.post-card-title {
+    font-weight: bold;
+    font-size: 1rem;
+    margin-bottom: 8px;
+    color: #333;
+    /* 强制限制为 2 行，超出显示省略号 */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.4;
+    height: 2.8em; /* 增加固定高度，防止有的标题 1 行有的 2 行导致卡片参差不齐 */
+}
+
+/* --- 卡片底部元数据（作者、赞） --- */
+.post-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.author-tag {
+    color: #888;
+}
+
+/* --- 筛选栏按钮样式 (顺便加上) --- */
+.filter-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.filter-btn {
+    padding: 6px 15px;
+    border-radius: 20px;
+    background: #f0f0f0;
+    text-decoration: none;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.filter-btn.active {
+    background: #ff2442; /* 小红书红 */
+    color: white;
+}
+
+.profile-section {
+    text-align: center;
+    padding: 40px 0;
+    background: white;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.avatar-container {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 15px;
+    cursor: pointer;
+    border-radius: 50%; /* 变成圆形 */
+    overflow: hidden;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.profile-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* 保证图片不变形 */
+}
+
+.avatar-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    font-size: 12px;
+    padding: 5px 0;
+    opacity: 0;
+    transition: 0.3s;
+}
+
+.avatar-container:hover .avatar-overlay {
+    opacity: 1;
+}
+/* 新增：专门用于主页或广场卡片的标签列表 */
+.profile-tag-list {
+    display: flex;
+    gap: 5px;
+    overflow: hidden;      /* 核心：超出部分隐藏 */
+    white-space: nowrap;   /* 核心：强制不换行 */
+    margin-bottom: 8px;
+    mask-image: linear-gradient(to right, black 85%, transparent 100%); /* 渐变消失效果，更高级 */
+    -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
+}
+
+.tag-item-mini {
+    font-size: 0.75rem;
+    color: #999;
+    background: #f5f5f5;
+    padding: 2px 8px;
+    border-radius: 4px;
+    flex-shrink: 0; /* 保证标签不会被挤压变形 */
+}

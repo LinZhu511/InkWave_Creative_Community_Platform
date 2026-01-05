@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - 创作者平台</title>
+    <style>
+        body { font-family: sans-serif; padding: 50px; }
+        .form-group { margin-bottom: 15px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h2>欢迎回来</h2>
+    <form action="/login" method="POST">
+        <div class="form-group">
+            <label>用户名:</label><br>
+            <input type="text" name="username" required>
+        </div>
+        <div class="form-group">
+            <label>密码:</label><br>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit">登录</button>
+    </form>
+    <p>还没有账号？<a href="/register">立即注册</a></p>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>创作者仪表盘 - 创作者平台</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; margin: 0; display: flex; }
+        
+        /* 左侧边栏 - 个人信息 */
+        .sidebar { width: 280px; background: white; height: 100vh; position: fixed; padding: 20px; border-right: 1px solid #ddd; display: flex; flex-direction: column; align-items: center; }
+        .avatar { width: 100px; height: 100px; background: #eee; border-radius: 50%; margin-bottom: 15px; overflow: hidden; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .user-info { text-align: center; margin-bottom: 30px; }
+        .user-info h3 { margin: 5px 0; }
+        .user-info p { color: #666; font-size: 14px; }
+        
+        .nav-buttons { width: 100%; }
+        .nav-buttons a { display: block; padding: 12px; text-decoration: none; color: #333; border-radius: 8px; margin-bottom: 10px; transition: 0.3s; background: #f9f9f9; text-align: center; }
+        .nav-buttons a:hover { background: #ff2442; color: white; }
+        .btn-publish { background: #ff2442 !important; color: white !important; font-weight: bold; }
+
+        /* 中间内容区 - 帖子流 */
+        .main-content { margin-left: 320px; flex: 1; padding: 20px; }
+        .search-bar { margin-bottom: 30px; width: 100%; max-width: 600px; }
+        .search-bar input { width: 100%; padding: 12px; border-radius: 20px; border: 1px solid #ddd; outline: none; }
+
+        .feed { display: flex; flex-direction: column; gap: 20px; max-width: 600px; }
+        .post-card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .post-card img { width: 100%; border-radius: 8px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="profile-section">
+            <div class="avatar-circle">{{ current_user.username[0].upper() if current_user.is_authenticated else '?' }}</div>
+            {% if current_user.is_authenticated %}
+                <div class="user-name">{{ current_user.username }}</div>
+                <div class="user-email">{{ current_user.email }}</div>
+            {% else %}
+                <a href="/login">请先登录</a>
+            {% endif %}
+        </div>
+        <nav class="menu-items">
+            <a href="/index" class="active">🌍 发现广场</a>
+            <a href="/dashboard">📊 个人主页</a> <a href="/publish">➕ 发布作品</a>
+            <a href="/logout">退出登录</a>
+        </nav>
+    </div>
+
+    <div class="main-container">
+        <h2>🌍 发现广场</h2>
+        <div class="post-list">
+            {% for post in posts %}
+                <div class="post-item">
+                    <img src="{{ url_for('static', filename='uploads/' + post.media_path) }}">
+                    <div class="post-info">{{ post.title }} <br> 
+                        <small>作者: {{ post.author.username }}</small>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

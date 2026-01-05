@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .detail-container { max-width: 800px; margin: 20px auto; background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+    .post-header { padding: 20px; display: flex; align-items: center; border-bottom: 1px solid #f8f8f8; }
+    .author-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin-right: 15px; border: 1px solid #eee; }
+    .post-main { padding: 30px; }
+    .post-img { width: 100%; border-radius: 10px; margin-bottom: 20px; }
+    .tag-box { margin: 20px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-badge { background: #fdf1f2; color: var(--primary-color); padding: 5px 15px; border-radius: 20px; font-size: 0.85rem; text-decoration: none; }
+    .action-bar { padding: 20px 30px; border-top: 1px solid #f8f8f8; display: flex; align-items: center; }
+    .like-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
+    .like-btn:hover { transform: scale(1.1); }
+    .comment-section { padding: 30px; background: #fafafa; border-top: 1px solid #eee; }
+    .comment-input { width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 10px; margin-bottom: 10px; resize: none; font-family: inherit; }
+    .comment-item { display: flex; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+    .comment-item:last-child { border-bottom: none; }
+    .username-link { text-decoration: none; color: #333; transition: color 0.2s; }
+    .username-link:hover { color: var(--primary-color); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="post-header">
+        <a href="{{ url_for('user_profile', username=post.author.username) }}"> 
+            <img src="{{ url_for('static', filename='avatars/' + (post.author.avatar or 'default_avatar.png')) }}" class="author-avatar">
+        </a>
+        <div>
+            <div style="font-weight: bold;">
+                <a href="{{ url_for('user_profile', username=post.author.username) }}" class="username-link">
+                    {{ post.author.username }}
+                </a>
+            </div>
+            <div style="font-size: 0.8rem; color: #999;">
+                发布于 {{ post.created_at.strftime('%Y-%m-%d %H:%M') if post.created_at else '未知时间' }}
+            </div>
+        </div>
+    </div>
+
+    <div class="post-main">
+        <h1 style="margin-bottom: 20px; font-size: 1.8rem;">{{ post.title }}</h1>
+        
+        {% if post.media_path %}
+            <img src="{{ url_for('static', filename='uploads/' + post.media_path) }}" class="post-img">
+        {% endif %}
+        
+        <div style="line-height: 1.8; color: #444; white-space: pre-wrap; font-size: 1.05rem;">{{ post.content }}</div>
+
+        <div class="tag-box">
+            {% for tag in post.tags %}
+                <span class="tag-badge"># {{ tag.name }}</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <form action="{{ url_for('toggle_like', post_id=post.post_id) }}" method="POST">
+            <button type="submit" class="like-btn">
+                <span style="color: {{ 'var(--primary-color)' if is_liked else '#ccc' }}">
+                    {{ '❤️' if is_liked else '🤍' }}
+                </span>
+                <span style="font-size: 1rem; color: #666;">{{ post.likers.count() }} 人点赞</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="comment-section">
+        <h3 style="margin-bottom: 20px;">评论 ({{ post.comments.count() }})</h3>
+        
+        <form action="{{ url_for('add_comment', post_id=post.post_id) }}" method="POST" style="margin-bottom: 30px;"> 
+            <textarea name="content" class="comment-input" placeholder="说点什么吧..." required rows="3"></textarea>
+            <button type="submit" style="background: var(--primary-color); color: white; border: none; padding: 10px 25px; border-radius: 20px; float: right; cursor: pointer; font-weight: 500;">
+                发布
+            </button>
+            <div style="clear: both;"></div>
+        </form>
+
+        <div class="comment-list" style="margin-top: 20px;">
+            {% for comment in post.comments %}
+                <div class="comment-item">
+                    <a href="{{ url_for('user_profile', username=comment.author.username) }}">
+                        <img src="{{ url_for('static', filename='avatars/' + (comment.author.avatar or 'default_avatar.png')) }}" 
+                             style="width: 40px; height: 40px; border-radius: 50%; margin-right: 15px; object-fit: cover;">
+                    </a>
+                    <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: bold; font-size: 0.95rem;">
+                                <a href="{{ url_for('user_profile', username=comment.author.username) }}" class="username-link">
+                                    {{ comment.author.username }}
+                                </a>
+                            </span>
+                            <span style="font-size: 0.75rem; color: #bbb;">
+                                {{ comment.created_at.strftime('%m-%d %H:%M') if comment.created_at else '' }}
+                            </span>
+                        </div>
+                        <div style="font-size: 0.95rem; margin-top: 6px; color: #333; line-height: 1.5;">
+                            {{ comment.content }}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <p style="color: #999; text-align: center; padding: 20px 0;">暂时还没有评论，快来抢沙发吧！</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

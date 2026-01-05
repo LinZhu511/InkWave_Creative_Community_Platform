@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}通知与消息{% endblock %}
+
+{% block extra_css %}
+    /* 顶部三分类样式 */
+    .notif-header-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    .tab-item {
+        background: white;
+        padding: 20px;
+        border-radius: 16px;
+        text-align: center;
+        text-decoration: none;
+        color: var(--text-dark);
+        border: 1px solid #eee;
+        transition: 0.3s;
+    }
+    .tab-item:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-color: var(--primary-color); }
+    .tab-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+    .tab-label { font-weight: bold; font-size: 0.95rem; }
+    .badge { background: var(--primary-color); color: white; border-radius: 10px; padding: 2px 8px; font-size: 11px; margin-left: 5px; }
+
+    /* 下方会话列表样式 */
+    .chat-section-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 15px; color: #333; }
+    .chat-container { background: white; border-radius: 16px; border: 1px solid #eee; overflow: hidden; }
+    .chat-item { 
+        display: flex; 
+        align-items: center; 
+        padding: 15px 20px; 
+        border-bottom: 1px solid #f9f9f9; 
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .chat-item:hover { background: #fdfdfd; }
+    .chat-avatar { width: 50px; height: 50px; border-radius: 50%; background: #eee; margin-right: 15px; overflow: hidden; flex-shrink: 0; }
+    .chat-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    
+    .chat-info { flex: 1; min-width: 0; }
+    .chat-user-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .chat-user-name { font-weight: bold; font-size: 0.95rem; }
+    .chat-time { font-size: 0.8rem; color: #bbb; }
+    .chat-preview { font-size: 0.85rem; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 25px;">
+        <h2 style="margin: 0;">🔔 通知中心</h2>
+    </div>
+
+    <div class="notif-header-tabs">
+        <a href="#" class="tab-item">
+            <span class="tab-icon">❤️</span>
+            <span class="tab-label">Likes</span>
+            {% if like_count %}<span class="badge">{{ like_count }}</span>{% endif %}
+        </a>
+        <a href="#" class="tab-item">
+            <span class="tab-icon">💬</span>
+            <span class="tab-label">Comments</span>
+        </a>
+        <a href="#" class="tab-item">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">New Followers</span>
+        </a>
+    </div>
+
+    <div class="chat-section-title"> 最近会话</div>
+    <div class="chat-container">
+        {% if chats %}
+            {% for chat in chats %}
+            <div class="chat-item">
+                <div class="chat-avatar">
+                    <div style="width:100%; height:100%; background: #ddd; display:flex; align-items:center; justify-content:center; color:white;">{{ chat.sender[0] }}</div>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-user-row">
+                        <span class="chat-user-name">{{ chat.sender }}</span>
+                        <span class="chat-time">{{ chat.time }}</span>
+                    </div>
+                    <div class="chat-preview">{{ chat.last_message }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 60px; color: #bbb;">
+                <p>暂无聊天记录</p>
+                <small>与志同道合的创作者开始对话吧！</small>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
