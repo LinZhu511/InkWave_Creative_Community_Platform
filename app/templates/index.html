@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>创作者仪表盘 - 创作者平台</title>
+    <title>Creator Dashboard - Creator Platform</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; margin: 0; display: flex; }
         
-        /* 左侧边栏 - 个人信息 */
+        /* Left sidebar - Personal info */
         .sidebar { width: 280px; background: white; height: 100vh; position: fixed; padding: 20px; border-right: 1px solid #ddd; display: flex; flex-direction: column; align-items: center; }
         .avatar { width: 100px; height: 100px; background: #eee; border-radius: 50%; margin-bottom: 15px; overflow: hidden; }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -16,10 +16,10 @@
         
         .nav-buttons { width: 100%; }
         .nav-buttons a { display: block; padding: 12px; text-decoration: none; color: #333; border-radius: 8px; margin-bottom: 10px; transition: 0.3s; background: #f9f9f9; text-align: center; }
-        .nav-buttons a:hover { background: #ff2442; color: white; }
-        .btn-publish { background: #ff2442 !important; color: white !important; font-weight: bold; }
+        .nav-buttons a:hover { background: #5E9DDB; color: white; }
+        .btn-publish { background: #5E9DDB !important; color: white !important; font-weight: bold; }
 
-        /* 中间内容区 - 帖子流 */
+        /* Main content area - Post feed */
         .main-content { margin-left: 320px; flex: 1; padding: 20px; }
         .search-bar { margin-bottom: 30px; width: 100%; max-width: 600px; }
         .search-bar input { width: 100%; padding: 12px; border-radius: 20px; border: 1px solid #ddd; outline: none; }
@@ -37,24 +37,24 @@
                 <div class="user-name">{{ current_user.username }}</div>
                 <div class="user-email">{{ current_user.email }}</div>
             {% else %}
-                <a href="/login">请先登录</a>
+                <a href="/login">Please log in first</a>
             {% endif %}
         </div>
         <nav class="menu-items">
-            <a href="/index" class="active">🌍 发现广场</a>
-            <a href="/dashboard">📊 个人主页</a> <a href="/publish">➕ 发布作品</a>
-            <a href="/logout">退出登录</a>
+            <a href="/index" class="active">🌍 Discovery Plaza</a>
+            <a href="/dashboard">📊 Profile</a> <a href="/publish">➕ Publish</a>
+            <a href="/logout">Log out</a>
         </nav>
     </div>
 
     <div class="main-container">
-        <h2>🌍 发现广场</h2>
+        <h2>🌍 Discovery Plaza</h2>
         <div class="post-list">
             {% for post in posts %}
                 <div class="post-item">
                     <img src="{{ url_for('static', filename='uploads/' + post.media_path) }}">
                     <div class="post-info">{{ post.title }} <br> 
-                        <small>作者: {{ post.author.username }}</small>
+                        <small>Author: {{ post.author.username }}</small>
                     </div>
                 </div>
             {% endfor %}

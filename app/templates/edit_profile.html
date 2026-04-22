@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}个人设置{% endblock %}
+{% block title %}Account Settings{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -53,7 +53,7 @@
 
 {% block content %}
 <div class="settings-card">
-    <div class="settings-title"> 账号设置</div>
+    <div class="settings-title"> Account Settings</div>
     
     <form action="{{ url_for('update_profile') }}" method="POST" enctype="multipart/form-data">
         <div class="avatar-preview-section">
@@ -62,16 +62,16 @@
         </div>
 
         <div class="form-group">
-            <label>用户名</label>
+            <label>Username</label>
             <input type="text" name="username" class="form-control" value="{{ current_user.username }}">
         </div>
 
         <div class="form-group">
-            <label>邮箱</label>
+            <label>Email</label>
             <input type="email" name="email" class="form-control" value="{{ current_user.email or '' }}">
         </div>
 
-        <button type="submit" class="btn-save">保存修改</button>
+        <button type="submit" class="btn-save">Save Changes</button>
     </form>
 </div>
 {% endblock %}

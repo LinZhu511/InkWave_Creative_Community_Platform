@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}#{{ tag.name }}{% endblock %}
+
+{% block extra_css %}
+    .tag-page-header { max-width: 1000px; margin: 0 auto 20px; padding: 0 10px; }
+    .tag-page-header h2 { margin: 0 0 8px 0; font-size: 1.4rem; }
+    .tag-page-header p { margin: 0; color: #666; font-size: 0.95rem; }
+    .tag-page-header a { color: var(--primary-color); text-decoration: none; }
+    .tag-page-header a:hover { text-decoration: underline; }
+    .discovery-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; padding: 0 10px 40px; }
+    .post-card { background: white; border-radius: 12px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; border: 1px solid #eee; }
+    .post-card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+    .card-link { text-decoration: none; color: inherit; display: block; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+    .tag-list a { font-size: 11px; color: var(--primary-color); text-decoration: none; background: #eef6ff; padding: 2px 8px; border-radius: 6px; }
+    .tag-list a:hover { text-decoration: underline; }
+    .author-link { color: #666; text-decoration: none; font-size: 0.85rem; font-weight: bold; }
+    .author-link:hover { color: var(--primary-color); text-decoration: underline; }
+{% endblock %}
+
+{% block content %}
+<div class="tag-page-header">
+    <h2>#{{ tag.name }}</h2>
+    <p>{{ posts|length }} post(s) with this tag · <a href="{{ url_for('discovery') }}">Back to Discovery</a></p>
+</div>
+
+<div class="discovery-feed">
+    {% for post in posts %}
+    <div class="post-card">
+        <a href="{{ url_for('post_detail', post_id=post.post_id) }}" class="card-link">
+            {% if post.media_path %}
+                {% if post.area_type == 'video' %}
+                <video src="{{ url_for('static', filename='uploads/' + post.media_path) }}" muted playsinline preload="metadata" style="width:100%;max-height:220px;display:block;object-fit:cover;background:#000;"></video>
+                {% else %}
+                <img src="{{ url_for('static', filename='uploads/' + post.media_path) }}" alt="" style="width:100%; display:block;">
+                {% endif %}
+            {% endif %}
+            <div style="padding: 12px;">
+                <div style="font-weight: bold; margin-bottom: 8px;">{{ post.title }}</div>
+            </div>
+        </a>
+        <div class="tag-list">
+            {% for t in post.tags %}
+                <a href="{{ url_for('posts_by_tag', tag_name=t.name) }}">#{{ t.name }}</a>
+            {% endfor %}
+        </div>
+        <div style="padding: 0 12px 12px; display: flex; align-items: center;">
+            <a href="{{ url_for('user_profile', username=post.author.username) }}" class="author-link">@{{ post.author.username }}</a>
+            <span style="color: var(--primary-color); margin-left: auto; font-size: 0.9rem;">❤️ {{ post.likers.count() if post.likers else 0 }}</span>
+        </div>
+    </div>
+    {% else %}
+        <p style="text-align: center; color: #999; grid-column: 1/-1;">No public posts with this tag.</p>
+    {% endfor %}
+</div>
+{% endblock %}

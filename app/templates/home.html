@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        :root { --primary-color: #5E9DDB; --bg: #f5f5f5; --card: #ffffff; --text: #222; --muted: #666; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .wrap { width: 100%; max-width: 920px; }
+        .hero {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 26px 26px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .hero h1 { margin: 0 0 10px 0; font-size: 2rem; }
+        .hero p { margin: 0; color: var(--muted); }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 16px;
+        }
+        @media (max-width: 720px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+            border: 1px solid rgba(94, 157, 219, 0.08);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .card h2 { margin: 0 0 10px 0; font-size: 1.25rem; }
+        .card p { margin: 0 0 16px 0; color: var(--muted); line-height: 1.5; min-height: 48px; }
+        .btn {
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: #eef6ff;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 700;
+            border: 1px solid rgba(94, 157, 219, 0.25);
+            transition: transform 0.15s ease, background 0.15s ease;
+            margin-top: auto;
+            box-sizing: border-box;
+        }
+        .btn:hover { transform: translateY(-2px); background: #e3f0ff; }
+        .btn.primary { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        .btn.primary:hover { background: #4A8FCC; }
+        .icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 12px;
+            background: rgba(94, 157, 219, 0.08);
+            color: var(--primary-color);
+        }
+        .rec-wrap {
+            margin-top: 18px;
+            background: var(--card);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+            border: 1px solid rgba(94, 157, 219, 0.08);
+        }
+        .rec-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .rec-card {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+            text-decoration: none;
+            color: inherit;
+        }
+        .rec-img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+            background: #f0f0f0;
+        }
+        .rec-body { padding: 10px; }
+        .rec-title { font-weight: 700; margin-bottom: 6px; }
+        .rec-meta { color: var(--muted); font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="hero">
+            <h1>Welcome to InkWave</h1>
+            <p>Choose how you want to sign in.</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="icon">👤</div>
+                <h2>User Login</h2>
+                <p>Access your creator dashboard and community features.</p>
+                <a class="btn" href="/login">Go to User Login</a>
+            </div>
+
+            <div class="card">
+                <div class="icon">🛡️</div>
+                <h2>Admin Login</h2>
+                <p>Manage moderators and admin-only operations.</p>
+                <a class="btn primary" href="/admin/login">Go to Admin Login</a>
+            </div>
+        </div>
+
+        <div class="rec-wrap">
+            <h2 style="margin: 0;">For You</h2>
+            {% if current_user.is_authenticated %}
+                {% if recommended_posts %}
+                    <div class="rec-list">
+                        {% for post in recommended_posts %}
+                        <a class="rec-card" href="{{ url_for('post_detail', post_id=post.post_id) }}">
+                            {% if post.media_path %}
+                            <img class="rec-img" src="{{ url_for('static', filename='uploads/' + post.media_path) }}" alt="cover">
+                            {% endif %}
+                            <div class="rec-body">
+                                <div class="rec-title">{{ post.title or '(Untitled)' }}</div>
+                                <div class="rec-meta">By {{ post.author.username if post.author else 'Unknown' }}</div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="margin: 10px 0 0 0; color: var(--muted);">Like more posts to unlock personalized recommendations.</p>
+                {% endif %}
+            {% else %}
+                <p style="margin: 10px 0 0 0; color: var(--muted);">Log in to see personalized recommendations.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+

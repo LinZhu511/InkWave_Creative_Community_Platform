@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}发布新作品{% endblock %}
+{% block title %}Publish New Work{% endblock %}
 
 {% block extra_css %}
     .publish-container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
@@ -9,66 +9,67 @@
     .form-control { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
     textarea.form-control { height: 150px; resize: none; }
     
-    /* 图片上传区域定制 */
+    /* Customize image upload area */
     .upload-area { border: 2px dashed #ddd; padding: 30px; text-align: center; border-radius: 15px; cursor: pointer; transition: 0.3s; background: #fafafa; }
-    .upload-area:hover { border-color: var(--primary-color); background: #fff1f1; }
+    .upload-area:hover { border-color: var(--primary-color); background: #eef6ff; }
     .file-input { display: none; }
     
     .btn-submit { background: var(--primary-color); color: white; border: none; padding: 15px 40px; border-radius: 30px; font-size: 1.1rem; font-weight: bold; cursor: pointer; width: 100%; transition: 0.3s; }
-    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 36, 66, 0.3); }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(94, 157, 219, 0.3); }
 {% endblock %}
 
 {% block content %}
    <div class="publish-container">
-    <h2 style="margin-top: 0; margin-bottom: 30px;">✨ 捕捉瞬间，分享生活</h2>
+    <h2 style="margin-top: 0; margin-bottom: 30px;">Share Life</h2>
     
     <form action="/publish" method="POST" enctype="multipart/form-data">
         <div class="form-group">
-            <label for="title">标题</label>
+            <label for="title">Title</label>
             <input type="text" name="title" id="title" class="form-control" required>
         </div>
 
         <div class="form-group">
-            <label for="content">内容描述</label>
+            <label for="content">Content Description</label>
             <textarea name="content" id="content" class="form-control"></textarea>
         </div>
 
         <div class="form-group">
-            <label for="post_area">发布区域</label>
+            <label for="post_area">Posting Area</label>
             <select name="post_area" id="post_area" class="select-control">
-                <option value="general">默认区域</option>
-                <option value="discussion">Discussion (讨论区)</option>
+                <option value="general">Default Area</option>
+                <option value="discussion">Discussion (Discussion Board)</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label for="tags">标签 (Tags)</label>
-            <input type="text" name="tags" id="tags" class="form-control" placeholder="输入标签，用英文逗号或空格分隔">
-            <p class="tag-input-hint">例如：摄影, 旅行, OOTD</p>
+            <label for="tags">Tags (Tags)</label>
+            <input type="text" name="tags" id="tags" class="form-control" placeholder="Enter tags, separated by commas or spaces">
         </div>
 
         <div class="form-group">
-            <label>上传封面图片</label>
+            <label>Upload media (optional)</label>
             <label for="file-upload" class="upload-area">
-                <div style="font-size: 40px;">📸</div>
-                <p id="file-name">点击上传图片 (可选)</p>
-                <input type="file" name="file" id="file-upload" class="file-input" accept="image/*">
+                <div style="font-size: 40px;">📸 🎬</div>
+                <p id="file-name">Image or video — videos are detected automatically</p>
+                <input type="file" name="file" id="file-upload" class="file-input" accept="image/*,video/*">
             </label>
         </div>
 
-        <button type="submit" class="btn-submit">立即发布</button>
+        <button type="submit" class="btn-submit">Publish Now</button>
     </form>
 </div>
 
     <script>
-        // 简单脚本：选中文件后显示文件名
+        // Simple script: show selected filename
         const fileInput = document.getElementById('file-upload');
         const fileNameDisplay = document.getElementById('file-name');
         fileInput.onchange = () => {
             if (fileInput.files.length > 0) {
-                fileNameDisplay.innerText = "已选择: " + fileInput.files[0].name;
+                fileNameDisplay.innerText = "Selected: " + fileInput.files[0].name;
                 fileNameDisplay.style.color = "var(--primary-color)";
             }
         };
+
+        // No tag auto-generation JS anymore; tags are entered manually.
     </script>
 {% endblock %}

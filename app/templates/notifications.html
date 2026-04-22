@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}通知与消息{% endblock %}
+{% block title %}Notifications & Messages{% endblock %}
 
 {% block extra_css %}
-    /* 顶部三分类样式 */
+    /* Top three category styles */
     .notif-header-tabs {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -25,7 +25,7 @@
     .tab-label { font-weight: bold; font-size: 0.95rem; }
     .badge { background: var(--primary-color); color: white; border-radius: 10px; padding: 2px 8px; font-size: 11px; margin-left: 5px; }
 
-    /* 下方会话列表样式 */
+    /* Session list styles below */
     .chat-section-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 15px; color: #333; }
     .chat-container { background: white; border-radius: 16px; border: 1px solid #eee; overflow: hidden; }
     .chat-item { 
@@ -49,7 +49,7 @@
 
 {% block content %}
     <div style="margin-bottom: 25px;">
-        <h2 style="margin: 0;">🔔 通知中心</h2>
+        <h2 style="margin: 0;">🔔 Notifications Center</h2>
     </div>
 
     <div class="notif-header-tabs">
@@ -61,34 +61,43 @@
         <a href="#" class="tab-item">
             <span class="tab-icon">💬</span>
             <span class="tab-label">Comments</span>
+            {% if comment_count %}<span class="badge">{{ comment_count }}</span>{% endif %}
         </a>
         <a href="#" class="tab-item">
             <span class="tab-icon">👤</span>
-            <span class="tab-label">New Followers</span>
+            <span class="tab-label">Follow</span>
+            {% if follow_count %}<span class="badge">{{ follow_count }}</span>{% endif %}
         </a>
     </div>
 
-    <div class="chat-section-title"> 最近会话</div>
+    <div class="chat-section-title"> Recent Conversations</div>
     <div class="chat-container">
         {% if chats %}
             {% for chat in chats %}
-            <div class="chat-item">
+            <a class="chat-item" href="{{ url_for('chat', user_id=chat.other_id) }}" style="text-decoration:none; color:inherit;">
                 <div class="chat-avatar">
-                    <div style="width:100%; height:100%; background: #ddd; display:flex; align-items:center; justify-content:center; color:white;">{{ chat.sender[0] }}</div>
+                    {% if chat.other_avatar %}
+                        <img src="{{ url_for('static', filename='avatars/' + chat.other_avatar) }}" alt="{{ chat.other_name }}">
+                    {% else %}
+                        <div style="width:100%; height:100%; background: #ddd; display:flex; align-items:center; justify-content:center; color:white;">{{ chat.other_name[0] }}</div>
+                    {% endif %}
                 </div>
                 <div class="chat-info">
                     <div class="chat-user-row">
-                        <span class="chat-user-name">{{ chat.sender }}</span>
+                        <span class="chat-user-name">{{ chat.other_name }}</span>
                         <span class="chat-time">{{ chat.time }}</span>
                     </div>
                     <div class="chat-preview">{{ chat.last_message }}</div>
                 </div>
-            </div>
+                {% if chat.unread %}
+                    <span class="badge" style="margin-left:auto;">{{ chat.unread }}</span>
+                {% endif %}
+            </a>
             {% endfor %}
         {% else %}
             <div style="text-align: center; padding: 60px; color: #bbb;">
-                <p>暂无聊天记录</p>
-                <small>与志同道合的创作者开始对话吧！</small>
+                <p>No chat history</p>
+                <small>Start a conversation with like-minded creators!</small>
             </div>
         {% endif %}
     </div>

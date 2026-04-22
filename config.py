@@ -14,3 +14,7 @@ class Config:
 
     # 进阶配置：允许上传的最大文件大小 (例如 16MB)
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024
+
+    # OpenAI (used for suggested tags)
+    OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
+    OPENAI_TAG_MODEL = os.environ.get('OPENAI_TAG_MODEL') or 'gpt-4o-mini'

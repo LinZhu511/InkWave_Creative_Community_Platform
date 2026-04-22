@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f6fa; margin: 0; color: #222; }
+        .wrap { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+        h1, h2 { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid #eee; padding: 10px; text-align: left; font-size: 14px; }
+        th { background: #fafafa; }
+        .btn { border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; color: #fff; font-size: 13px; }
+        .btn-delete { background: #ef4444; }
+        .btn-ban { background: #f59e0b; }
+        .btn-unban { background: #10b981; }
+        .btn-logout { background: #6b7280; text-decoration: none; display: inline-block; }
+        .muted { color: #6b7280; font-size: 13px; }
+        .flash { padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+        .flash-success { background: #ecfdf5; border: 1px solid #10b981; }
+        .flash-error { background: #fef2f2; border: 1px solid #ef4444; }
+        .flash-warning { background: #fffbeb; border: 1px solid #f59e0b; }
+        .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+        .post-item { border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; background: #fff; }
+        .post-cover { width: 100%; height: 190px; background: #f3f4f6; object-fit: cover; display: block; }
+        .post-text { padding: 12px; font-size: 14px; line-height: 1.6; color: #374151; background: #fcfcfd; border-bottom: 1px solid #f1f5f9; max-height: 180px; overflow: auto; }
+        .post-body { padding: 10px; }
+        .post-title { font-weight: bold; margin-bottom: 6px; }
+        .post-meta { color: #6b7280; font-size: 12px; margin-bottom: 10px; line-height: 1.5; }
+        .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+        .input, .select { border: 1px solid #d1d5db; border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+        .input { min-width: 260px; }
+        .btn-search { background: #2563eb; }
+        .btn-dismiss { background: #64748b; }
+        .btn-confirm-violation { background: #b91c1c; }
+        .report-meta { color: #6b7280; font-size: 12px; line-height: 1.5; margin-top: 6px; }
+        .report-reason { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 13px; white-space: pre-wrap; max-height: 120px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <div class="muted">Signed in as: {{ admin_name }} | Role: {{ admin_role }}</div>
+            </div>
+            <a class="btn btn-logout" href="{{ url_for('admin_logout') }}">Log out</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>Pending reports</h2>
+            {% if pending_reports %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Post</th>
+                        <th>Reporter</th>
+                        <th>Details</th>
+                        <th>Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in pending_reports %}
+                    <tr>
+                        <td>{{ r.report_id }}</td>
+                        <td>
+                            {% if r.post %}
+                            <a href="{{ url_for('post_detail', post_id=r.post.post_id) }}" target="_blank" rel="noopener">#{{ r.post.post_id }} {{ (r.post.title or '(No title)')[:40] }}{% if (r.post.title or '')|length > 40 %}…{% endif %}</a>
+                            <div class="report-meta">Author: {{ r.post.author.username if r.post.author else '—' }}</div>
+                            {% else %}
+                            <span class="muted">Post deleted</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ r.reporter.username if r.reporter else r.reporter_id }}</td>
+                        <td>
+                            {% if r.reason %}
+                            <div class="report-reason">{{ r.reason }}</div>
+                            {% else %}
+                            <span class="muted">(None provided)</span>
+                            {% endif %}
+                        </td>
+                        <td class="muted">{{ r.created_at }}</td>
+                        <td>
+                            <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+                                <form method="post" action="{{ url_for('admin_dismiss_report', report_id=r.report_id) }}" onsubmit="return confirm('Dismiss this report? The post will stay published.');">
+                                    <button class="btn btn-dismiss" type="submit">Dismiss</button>
+                                </form>
+                                {% if r.post %}
+                                <form method="post" action="{{ url_for('admin_confirm_report_delete', report_id=r.report_id) }}" onsubmit="return confirm('Confirm violation and delete this post? This cannot be undone.');">
+                                    <button class="btn btn-confirm-violation" type="submit">Confirm & delete post</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="muted">No pending reports.</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>Post Management (Latest 20)</h2>
+            {% if posts %}
+            <div class="post-grid">
+                {% for post in posts %}
+                <div class="post-item">
+                    {% if post.media_path %}
+                    <img class="post-cover" src="{{ url_for('static', filename='uploads/' + post.media_path) }}" alt="post cover">
+                    {% else %}
+                    <div class="post-text">{{ post.content or '(No content)' }}</div>
+                    {% endif %}
+                    <div class="post-body">
+                        <div class="post-title">{{ post.title or '(Untitled)' }}</div>
+                        <div class="post-meta">
+                            ID: {{ post.post_id }}<br>
+                            Author: {{ post.author.username if post.author else 'Unknown' }}<br>
+                            Created: {{ post.created_at }}<br>
+                            Type: {{ post.area_type }}
+                        </div>
+                        <form method="post" action="{{ url_for('admin_delete_post', post_id=post.post_id) }}" onsubmit="return confirm('Are you sure you want to delete this post?');">
+                            <button class="btn btn-delete" type="submit">Delete Post</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if has_next_page %}
+            <div style="margin-top: 14px; text-align: center;">
+                <a class="btn btn-logout" href="{{ url_for('admin_dashboard', page=current_page + 1) }}">Load More</a>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="muted">No posts found.</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>User Management (Latest 20)</h2>
+            <form class="toolbar" method="get" action="{{ url_for('admin_dashboard') }}">
+                <input class="input" type="text" name="user_q" value="{{ user_q or '' }}" placeholder="Search by username, user ID, or email">
+                <select class="select" name="user_status">
+                    <option value="all" {% if user_status == 'all' %}selected{% endif %}>All Status</option>
+                    <option value="active" {% if user_status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="banned" {% if user_status == 'banned' %}selected{% endif %}>Banned</option>
+                </select>
+                <button class="btn btn-search" type="submit">Search</button>
+            </form>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.user_id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.status }}</td>
+                        <td>
+                            {% if user.status != 'banned' %}
+                            <form method="post" action="{{ url_for('admin_ban_user', user_id=user.user_id) }}" onsubmit="return confirm('Are you sure you want to ban this user?');">
+                                <button class="btn btn-ban" type="submit">Ban User</button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="{{ url_for('admin_unban_user', user_id=user.user_id) }}" onsubmit="return confirm('Are you sure you want to unban this user?');">
+                                <button class="btn btn-unban" type="submit">Unban User</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5">No users found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

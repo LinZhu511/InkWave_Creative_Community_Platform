@@ -1,27 +1,114 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>登录 - 创作者平台</title>
+    <title>Login - Creator Platform</title>
     <style>
-        body { font-family: sans-serif; padding: 50px; }
-        .form-group { margin-bottom: 15px; }
-        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        :root { --primary-color: #5E9DDB; --bg-color: #f4f7f6; --text-dark: #333; --muted: #666; }
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background: var(--bg-color);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 520px;
+            background: white;
+            padding: 38px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+        }
+        h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.7rem;
+            color: var(--text-dark);
+        }
+        p.sub {
+            margin: 0 0 26px 0;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #444;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .form-control:focus {
+            border-color: rgba(94, 157, 219, 0.6);
+            box-shadow: 0 0 0 4px rgba(94, 157, 219, 0.12);
+        }
+        .btn-submit {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 30px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 6px 18px rgba(94, 157, 219, 0.18);
+        }
+        .btn-submit:hover { transform: translateY(-2px); }
+        .bottom {
+            margin-top: 18px;
+            text-align: center;
+            color: var(--muted);
+        }
+        .bottom a { color: var(--primary-color); text-decoration: none; font-weight: 700; }
+        .bottom a:hover { text-decoration: underline; }
+        .back-to-home {
+            margin-top: 10px;
+            text-align: center;
+        }
+        .back-to-home a {
+            color: #777;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .back-to-home a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
-    <h2>欢迎回来</h2>
-    <form action="/login" method="POST">
-        <div class="form-group">
-            <label>用户名:</label><br>
-            <input type="text" name="username" required>
+    <div class="login-container">
+        <h2>Welcome back</h2>
+        <p class="sub">Sign in to continue exploring and sharing your creations.</p>
+
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" name="email" id="email" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" name="password" id="password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn-submit">Login</button>
+        </form>
+
+        <div class="bottom">
+            No account yet? <a href="/register">Register now</a>
+            <div class="back-to-home">
+                <a href="/">Back to Home</a>
+            </div>
         </div>
-        <div class="form-group">
-            <label>密码:</label><br>
-            <input type="password" name="password" required>
-        </div>
-        <button type="submit">登录</button>
-    </form>
-    <p>还没有账号？<a href="/register">立即注册</a></p>
+    </div>
 </body>
 </html>

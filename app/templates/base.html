@@ -6,60 +6,93 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{% endblock %} - RED APP</title>
     <style>
-        :root { --primary-color: #ff2442; --bg-color: #f4f7f6; --text-dark: #333; }
+        :root { --primary-color: #5E9DDB; --bg-color: #f4f7f6; --text-dark: #333; }
         body { font-family: 'PingFang SC', sans-serif; background-color: var(--bg-color); margin: 0; display: flex; }
 
-        /* 统一侧边栏 */
+        /* Consistent sidebar */
         .sidebar { width: 260px; background: #fff; height: 100vh; position: fixed; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column; padding: 30px 20px; box-sizing: border-box; z-index: 1000; }
         .logo { color: var(--primary-color); font-size: 24px; font-weight: bold; margin-bottom: 30px; text-decoration: none; text-align: center; display: block; }
         
         .profile-section { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid #f0f0f0; }
-        .avatar-circle { width: 70px; height: 70px; background: var(--primary-color); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; box-shadow: 0 4px 10px rgba(255, 36, 66, 0.2); }
+        .avatar-circle { width: 70px; height: 70px; background: var(--primary-color); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; box-shadow: 0 4px 10px rgba(94, 157, 219, 0.2); }
         .user-name { font-weight: bold; font-size: 1.1rem; color: var(--text-dark); margin-bottom: 5px; }
         .user-email { font-size: 0.8rem; color: #888; word-break: break-all; }
 
         .menu-items { flex-grow: 1; }
         .menu-items a { display: block; padding: 12px 15px; color: #555; text-decoration: none; border-radius: 8px; margin-bottom: 8px; transition: 0.3s; font-size: 0.95rem; }
-        .menu-items a:hover { background: #fff1f1; color: var(--primary-color); }
-        .menu-items a.active { background: var(--primary-color); color: white; box-shadow: 0 4px 12px rgba(255, 36, 66, 0.2); }
+        .menu-items a:hover { background: #eef6ff; color: var(--primary-color); }
+        .menu-items a.active { background: var(--primary-color); color: white; box-shadow: 0 4px 12px rgba(94, 157, 219, 0.2); }
 
-        /* 主内容容器 */
+        /* Main content container */
         .main-container { margin-left: 260px; flex: 1; padding: 30px; box-sizing: border-box; min-width: 0; }
 
         {% block extra_css %}{% endblock %}
     </style>
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 
     <div class="sidebar">
         <a href="/discovery" class="logo">Ink Wave</a>
         
        <div class="profile-section">
-            {% if current_user.avatar %}
-                <img src="{{ url_for('static', filename='avatars/' + current_user.avatar) }}" 
-                     style="width: 70px; height: 70px; border-radius: 50%; object-fit: cover; margin: 0 auto 15px; display: block; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            {% if current_user.is_authenticated %}
+                {% if current_user.avatar %}
+                    <img src="{{ url_for('static', filename='avatars/' + current_user.avatar) }}" 
+                         style="width: 70px; height: 70px; border-radius: 50%; object-fit: cover; margin: 0 auto 15px; display: block; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                {% else %}
+                    <div class="avatar-circle">{{ current_user.username[0].upper() }}</div>
+                {% endif %}
+                
+                <div class="user-name">{{ current_user.username }}</div>
+                <div class="user-email">{{ current_user.email or 'Email not set' }}</div>
             {% else %}
-                <div class="avatar-circle">{{ current_user.username[0].upper() }}</div>
+                <div class="avatar-circle">G</div>
+                <div class="user-name">Guest</div>
+                <div class="user-email">Please log in</div>
             {% endif %}
-            
-            <div class="user-name">{{ current_user.username }}</div>
-            <div class="user-email">{{ current_user.email or '未设置邮箱' }}</div>
         </div>
         
         <nav class="menu-items">
-            <a href="/discovery" class="{{ 'active' if request.path == '/discovery' else '' }}"> 发现广场</a>
-            <a href="/dashboard" class="{{ 'active' if request.path == '/dashboard' else '' }}"> 个人主页</a>
-            <a href="/notifications" class="{{ 'active' if request.path == '/notifications' else '' }}"> 通知中心</a>
-            <a href="{{ url_for('publish') }}" class="nav-item {{ 'active' if request.endpoint == 'publish' else '' }}"> 发布作品</a>
-            <a href="{{ url_for('edit_profile') }}"  class="nav-item {{ 'active' if request.endpoint == 'edit_profile' else '' }}"> 设置</a>
-            
-            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
-                <a href="/logout" style="color: #999;"> 退出登录</a>
-            </div>
+            <a href="/discovery" class="{{ 'active' if request.path == '/discovery' else '' }}"> Discovery Plaza</a>
+            <a href="{{ url_for('video_feed') }}" class="{{ 'active' if request.endpoint == 'video_feed' else '' }}"> Video Feed</a>
+            {% if current_user.is_authenticated %}
+                <a href="/dashboard" class="{{ 'active' if request.path == '/dashboard' else '' }}"> Profile</a>
+                <a href="/notifications" class="{{ 'active' if request.path == '/notifications' else '' }}"> Notifications</a>
+                <a href="{{ url_for('publish') }}" class="nav-item {{ 'active' if request.endpoint == 'publish' else '' }}"> Publish</a>
+                <a href="{{ url_for('edit_profile') }}"  class="nav-item {{ 'active' if request.endpoint == 'edit_profile' else '' }}"> Settings</a>
+                
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                    <a href="/logout" style="color: #999;"> Log out</a>
+                </div>
+            {% else %}
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                    <a href="/login" style="color: #999;"> Log in</a>
+                </div>
+            {% endif %}
         </nav>
     </div>
 
     <div class="main-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div style="margin-bottom: 16px;">
+                    {% for category, message in messages %}
+                        <div style="
+                            padding: 12px 14px;
+                            border-radius: 12px;
+                            border: 1px solid #eee;
+                            background: #fff;
+                            color: #555;
+                            margin-bottom: 10px;
+                            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+                        ">
+                            <strong style="text-transform: capitalize;">{{ category }}</strong>
+                            <span style="margin-left: 8px;">{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </div>
 

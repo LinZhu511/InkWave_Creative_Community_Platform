@@ -1,0 +1,641 @@
+{% extends "base.html" %}
+
+{% block title %}Video Feed{% endblock %}
+
+{% block body_class %}video-feed-layout{% endblock %}
+
+{% block extra_css %}
+<style>
+    body.video-feed-layout .sidebar { display: none !important; }
+    body.video-feed-layout .main-container {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100%;
+    }
+    body.video-feed-layout .main-container > div:first-child { margin: 0 !important; }
+    .vf-top {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+        padding: 14px 18px;
+        background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, transparent 100%);
+        display: flex; align-items: center; justify-content: space-between;
+        pointer-events: none;
+    }
+    .vf-top a { pointer-events: auto; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem; text-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+    .vf-top a:hover { opacity: 0.9; }
+    .reels-scroller {
+        height: 100vh;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+        background: #0a0a0a;
+    }
+    .reel {
+        height: 100vh;
+        min-height: 100vh;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+    .reel-media {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        max-width: 100%;
+        max-height: 100vh;
+    }
+    .reel-media video {
+        max-width: 100%;
+        max-height: 100vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        background: #000;
+        display: block;
+    }
+    .reel-pause-btn {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.92);
+        background: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        font-size: 1.75rem;
+        line-height: 1;
+        cursor: pointer;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .reel-pause-btn.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+    .reel-pause-btn:hover {
+        background: rgba(0, 0, 0, 0.65);
+    }
+    .reel-overlay {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        padding: 16px 88px 24px 18px;
+        background: linear-gradient(0deg, rgba(0,0,0,0.6) 0%, transparent 100%);
+        color: #fff;
+        pointer-events: none;
+    }
+    .reel-overlay a { pointer-events: auto; color: #fff; text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+    .reel-actions {
+        position: absolute;
+        right: 12px;
+        bottom: 100px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        align-items: center;
+        z-index: 5;
+    }
+    .reel-actions form { margin: 0; }
+    .reel-actions button {
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,255,255,0.35);
+        color: #fff;
+        border-radius: 50%;
+        width: 48px; height: 48px;
+        font-size: 1.25rem;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .reel-actions .reel-comment-btn {
+        flex-direction: column;
+        gap: 2px;
+        height: auto;
+        min-height: 52px;
+        padding: 8px 6px;
+        border-radius: 14px;
+        font-size: 1.35rem;
+        line-height: 1;
+    }
+    .reel-actions .reel-comment-btn .cc-count {
+        font-size: 0.65rem;
+        font-weight: 600;
+        opacity: 0.95;
+    }
+    .vf-empty {
+        min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        color: #888; flex-direction: column; gap: 12px; padding: 40px;
+    }
+
+    /* Side drawer (TikTok-style) */
+    .vf-drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+        z-index: 200;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .vf-drawer-backdrop.is-open {
+        opacity: 1;
+        visibility: visible;
+    }
+    .vf-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: min(400px, 92vw);
+        max-width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        background: #111;
+        color: #eee;
+        z-index: 201;
+        display: flex;
+        flex-direction: column;
+        box-shadow: -8px 0 32px rgba(0,0,0,0.5);
+        transform: translateX(100%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .vf-drawer.is-open {
+        transform: translateX(0);
+    }
+    .vf-drawer-head {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 14px 10px;
+        border-bottom: 1px solid #2a2a2a;
+    }
+    .vf-drawer-head h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        flex: 1;
+    }
+    .vf-drawer-close {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 10px;
+        background: #2a2a2a;
+        color: #fff;
+        font-size: 1.25rem;
+        cursor: pointer;
+        line-height: 1;
+    }
+    .vf-drawer-close:hover { background: #3a3a3a; }
+    .vf-drawer-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 16px 12px;
+        -webkit-overflow-scrolling: touch;
+    }
+    .vf-drawer-meta h4 {
+        margin: 0 0 8px;
+        font-size: 1.1rem;
+        line-height: 1.35;
+        color: #fff;
+    }
+    .vf-drawer-meta .vf-desc {
+        margin: 0 0 14px;
+        font-size: 0.88rem;
+        line-height: 1.5;
+        color: #aaa;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    .vf-drawer-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+    .vf-drawer-tags a {
+        color: var(--primary-color, #5E9DDB);
+        text-decoration: none;
+        font-size: 0.82rem;
+        background: rgba(94, 157, 219, 0.15);
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+    .vf-drawer-tags a:hover { text-decoration: underline; }
+    .vf-drawer-sec {
+        margin: 0 0 10px;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #777;
+    }
+    .vf-comment-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #222;
+    }
+    .vf-comment-row:last-child { border-bottom: none; }
+    .vf-comment-row img {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+    .vf-comment-body { min-width: 0; flex: 1; }
+    .vf-comment-body .who {
+        font-weight: 600;
+        font-size: 0.88rem;
+        color: #fff;
+        margin-bottom: 4px;
+    }
+    .vf-comment-body .when { font-size: 0.72rem; color: #666; margin-left: 6px; font-weight: 400; }
+    .vf-comment-body .txt {
+        font-size: 0.86rem;
+        line-height: 1.45;
+        color: #ccc;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    .vf-drawer-loading, .vf-drawer-error {
+        text-align: center;
+        padding: 40px 16px;
+        color: #888;
+        font-size: 0.9rem;
+    }
+    .vf-drawer-compose {
+        flex-shrink: 0;
+        padding: 12px 14px 18px;
+        border-top: 1px solid #2a2a2a;
+        background: #141414;
+    }
+    .vf-drawer-compose textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 56px;
+        max-height: 120px;
+        padding: 10px 12px;
+        border: 1px solid #333;
+        border-radius: 10px;
+        background: #1e1e1e;
+        color: #eee;
+        font-family: inherit;
+        font-size: 0.9rem;
+        resize: vertical;
+        margin-bottom: 10px;
+    }
+    .vf-drawer-compose button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: var(--primary-color, #5E9DDB);
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+    }
+    .vf-drawer-compose button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .vf-drawer-login-hint {
+        text-align: center;
+        padding: 14px;
+        font-size: 0.88rem;
+        color: #888;
+    }
+    .vf-drawer-login-hint a { color: var(--primary-color, #5E9DDB); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="vf-top">
+    <a href="{{ url_for('discovery') }}">← Discovery</a>
+    <span style="color:#fff;font-weight:600;font-size:0.9rem;text-shadow:0 1px 4px rgba(0,0,0,0.5);">Video</span>
+    <a href="{{ url_for('publish') }}">Upload</a>
+</div>
+
+{% if posts %}
+<div class="reels-scroller" id="reelsScroller">
+    {% for post in posts %}
+    <section class="reel" data-post-id="{{ post.post_id }}">
+        {% if post.media_path %}
+        <div class="reel-media" data-reel-media>
+            <video
+                src="{{ url_for('static', filename='uploads/' + post.media_path) }}"
+                playsinline
+                muted
+                loop
+                preload="metadata"
+                data-reel-video
+            ></video>
+            <button type="button" class="reel-pause-btn" data-reel-pause-btn aria-label="Pause or play">⏸</button>
+        </div>
+        {% endif %}
+        <div class="reel-actions">
+            {% if current_user.is_authenticated %}
+            <form action="{{ url_for('toggle_like', post_id=post.post_id) }}" method="POST">
+                <button type="submit" title="Like">{% if current_user in post.likers %}❤️{% else %}🤍{% endif %}</button>
+            </form>
+            {% endif %}
+            <button type="button" class="reel-comment-btn" data-open-drawer="{{ post.post_id }}" title="Comments">
+                💬
+                <span class="cc-count" data-cc-count="{{ post.post_id }}">{{ post.comments.count() }}</span>
+            </button>
+        </div>
+        <div class="reel-overlay">
+            <a href="{{ url_for('user_profile', username=post.author.username) }}">@{{ post.author.username }}</a>
+        </div>
+    </section>
+    {% endfor %}
+</div>
+
+<div class="vf-drawer-backdrop" id="vfDrawerBackdrop" aria-hidden="true"></div>
+<aside class="vf-drawer" id="vfDrawer" aria-hidden="true" role="dialog" aria-labelledby="vfDrawerTitle">
+    <div class="vf-drawer-head">
+        <button type="button" class="vf-drawer-close" id="vfDrawerClose" aria-label="Close">×</button>
+        <h3 id="vfDrawerTitle">Comments</h3>
+    </div>
+    <div class="vf-drawer-scroll" id="vfDrawerScroll">
+        <div id="vfDrawerBody"></div>
+    </div>
+    <div class="vf-drawer-compose" id="vfDrawerCompose" style="display:none;">
+        <textarea id="vfDrawerInput" placeholder="Add a comment…" maxlength="2000"></textarea>
+        <button type="button" id="vfDrawerSend">Send</button>
+    </div>
+    <div class="vf-drawer-login-hint" id="vfDrawerLoginHint" style="display:none;">
+        <a href="{{ url_for('login') }}">Log in</a> to comment.
+    </div>
+</aside>
+
+<script>
+(function () {
+    var VF_LOGGED_IN = {{ 'true' if current_user.is_authenticated else 'false' }};
+    var PANEL_URL = function (id) { return '/api/post/' + id + '/video-panel'; };
+    var COMMENT_URL = function (id) { return '/api/post/' + id + '/video-comment'; };
+
+    var scroller = document.getElementById('reelsScroller');
+    var videos = document.querySelectorAll('[data-reel-video]');
+    var backdrop = document.getElementById('vfDrawerBackdrop');
+    var drawer = document.getElementById('vfDrawer');
+    var drawerBody = document.getElementById('vfDrawerBody');
+    var drawerCompose = document.getElementById('vfDrawerCompose');
+    var drawerLoginHint = document.getElementById('vfDrawerLoginHint');
+    var drawerInput = document.getElementById('vfDrawerInput');
+    var drawerSend = document.getElementById('vfDrawerSend');
+    var drawerClose = document.getElementById('vfDrawerClose');
+    var currentPostId = null;
+
+    function openDrawer() {
+        backdrop.classList.add('is-open');
+        drawer.classList.add('is-open');
+        backdrop.setAttribute('aria-hidden', 'false');
+        drawer.setAttribute('aria-hidden', 'false');
+    }
+    function closeDrawer() {
+        backdrop.classList.remove('is-open');
+        drawer.classList.remove('is-open');
+        backdrop.setAttribute('aria-hidden', 'true');
+        drawer.setAttribute('aria-hidden', 'true');
+        currentPostId = null;
+        drawerInput.value = '';
+    }
+
+    function fixAvatarSrc(c) {
+        var fn = (c.avatar || 'default_avatar.png').replace(/^.*[\\/]/, '');
+        return '/static/avatars/' + encodeURI(fn);
+    }
+
+    function renderCommentFixed(c) {
+        var row = document.createElement('div');
+        row.className = 'vf-comment-row';
+        var img = document.createElement('img');
+        img.src = fixAvatarSrc(c);
+        img.alt = '';
+        img.onerror = function () { img.src = '/static/avatars/default_avatar.png'; };
+        var body = document.createElement('div');
+        body.className = 'vf-comment-body';
+        var who = document.createElement('div');
+        who.className = 'who';
+        who.appendChild(document.createTextNode(c.username));
+        var when = document.createElement('span');
+        when.className = 'when';
+        when.appendChild(document.createTextNode(' ' + (c.created_at || '')));
+        who.appendChild(when);
+        var txt = document.createElement('div');
+        txt.className = 'txt';
+        txt.textContent = c.content;
+        body.appendChild(who);
+        body.appendChild(txt);
+        row.appendChild(img);
+        row.appendChild(body);
+        return row;
+    }
+
+    function loadPanel(postId) {
+        currentPostId = postId;
+        drawerBody.innerHTML = '<div class="vf-drawer-loading">Loading…</div>';
+        if (VF_LOGGED_IN) {
+            drawerCompose.style.display = '';
+            drawerLoginHint.style.display = 'none';
+        } else {
+            drawerCompose.style.display = 'none';
+            drawerLoginHint.style.display = '';
+        }
+        openDrawer();
+
+        fetch(PANEL_URL(postId), { credentials: 'same-origin' })
+            .then(function (r) { if (!r.ok) throw new Error('load'); return r.json(); })
+            .then(function (data) {
+                drawerBody.innerHTML = '';
+                var meta = document.createElement('div');
+                meta.className = 'vf-drawer-meta';
+                var h = document.createElement('h4');
+                h.textContent = data.title || '(No title)';
+                meta.appendChild(h);
+                if (data.content) {
+                    var p = document.createElement('p');
+                    p.className = 'vf-desc';
+                    p.textContent = data.content;
+                    meta.appendChild(p);
+                }
+                drawerBody.appendChild(meta);
+
+                if (data.tags && data.tags.length) {
+                    var tagWrap = document.createElement('div');
+                    tagWrap.className = 'vf-drawer-tags';
+                    data.tags.forEach(function (t) {
+                        var a = document.createElement('a');
+                        a.href = '/tag/' + encodeURIComponent(t.name);
+                        a.textContent = '#' + t.name;
+                        tagWrap.appendChild(a);
+                    });
+                    drawerBody.appendChild(tagWrap);
+                }
+
+                var sec = document.createElement('h4');
+                sec.className = 'vf-drawer-sec';
+                sec.textContent = 'Comments · ' + (data.comments ? data.comments.length : 0);
+                drawerBody.appendChild(sec);
+
+                var list = document.createElement('div');
+                list.id = 'vfCommentsList';
+                if (data.comments && data.comments.length) {
+                    data.comments.forEach(function (c) {
+                        list.appendChild(renderCommentFixed(c));
+                    });
+                } else {
+                    var empty = document.createElement('p');
+                    empty.style.cssText = 'color:#666;font-size:0.88rem;margin:0;';
+                    empty.textContent = 'No comments yet.';
+                    list.appendChild(empty);
+                }
+                drawerBody.appendChild(list);
+
+                var badge = document.querySelector('[data-cc-count="' + postId + '"]');
+                if (badge) badge.textContent = String(data.comments ? data.comments.length : 0);
+            })
+            .catch(function () {
+                drawerBody.innerHTML = '<div class="vf-drawer-error">Could not load this post.</div>';
+            });
+    }
+
+    document.querySelectorAll('[data-open-drawer]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = parseInt(btn.getAttribute('data-open-drawer'), 10);
+            if (id) loadPanel(id);
+        });
+    });
+
+    backdrop.addEventListener('click', closeDrawer);
+    drawerClose.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+    });
+
+    drawerSend.addEventListener('click', function () {
+        if (!currentPostId || !VF_LOGGED_IN) return;
+        var text = drawerInput.value.trim();
+        if (!text) return;
+        drawerSend.disabled = true;
+        fetch(COMMENT_URL(currentPostId), {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content: text })
+        })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+            .then(function (x) {
+                drawerSend.disabled = false;
+                if (!x.ok || !x.j.ok) return;
+                drawerInput.value = '';
+                var listEl = document.getElementById('vfCommentsList');
+                if (listEl) {
+                    var first = listEl.firstElementChild;
+                    if (first && first.tagName === 'P') listEl.removeChild(first);
+                    listEl.insertBefore(renderCommentFixed(x.j.comment), listEl.firstChild);
+                }
+                var badge = document.querySelector('[data-cc-count="' + currentPostId + '"]');
+                if (badge) {
+                    var n = parseInt(badge.textContent, 10) || 0;
+                    badge.textContent = String(n + 1);
+                }
+                var sec = drawerBody.querySelector('.vf-drawer-sec');
+                var listAgain = document.getElementById('vfCommentsList');
+                if (sec && listAgain) {
+                    sec.textContent = 'Comments · ' + listAgain.querySelectorAll('.vf-comment-row').length;
+                }
+            })
+            .catch(function () { drawerSend.disabled = false; });
+    });
+
+    /* --- video play / pause UI (unchanged behavior) --- */
+    if (!videos.length) return;
+
+    var IDLE_MS = 1300;
+
+    if ('IntersectionObserver' in window && scroller) {
+        var opts = { root: scroller, threshold: [0, 0.45, 0.65, 1] };
+        var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                var v = en.target;
+                if (en.isIntersecting && en.intersectionRatio >= 0.55) {
+                    v.play().catch(function () {});
+                } else {
+                    v.pause();
+                }
+            });
+        }, opts);
+        videos.forEach(function (v) { obs.observe(v); });
+    }
+
+    function syncPauseIcon(video, btn) {
+        btn.textContent = video.paused ? '▶' : '⏸';
+        btn.setAttribute('aria-label', video.paused ? 'Play' : 'Pause');
+    }
+
+    document.querySelectorAll('[data-reel-media]').forEach(function (wrap) {
+        var video = wrap.querySelector('[data-reel-video]');
+        var btn = wrap.querySelector('[data-reel-pause-btn]');
+        if (!video || !btn) return;
+
+        var idleTimer = null;
+
+        function hideBtn() {
+            btn.classList.remove('is-visible');
+        }
+
+        function armIdleHide() {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(hideBtn, IDLE_MS);
+        }
+
+        function showOnActivity() {
+            btn.classList.add('is-visible');
+            armIdleHide();
+        }
+
+        wrap.addEventListener('mouseenter', showOnActivity);
+        wrap.addEventListener('mousemove', showOnActivity);
+        wrap.addEventListener('mouseleave', function () {
+            clearTimeout(idleTimer);
+            hideBtn();
+        });
+
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (video.paused) {
+                video.play().catch(function () {});
+            } else {
+                video.pause();
+            }
+            syncPauseIcon(video, btn);
+            showOnActivity();
+        });
+
+        video.addEventListener('play', function () { syncPauseIcon(video, btn); });
+        video.addEventListener('pause', function () { syncPauseIcon(video, btn); });
+        syncPauseIcon(video, btn);
+    });
+})();
+</script>
+{% else %}
+<div class="vf-empty">
+    <p>No public videos yet.</p>
+    <a href="{{ url_for('publish') }}" style="color:var(--primary-color);">Publish one</a>
+</div>
+{% endif %}
+{% endblock %}

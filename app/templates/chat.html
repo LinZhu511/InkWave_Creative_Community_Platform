@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Chat{% endblock %}
+
+{% block extra_css %}
+    .chat-page { max-width: 900px; margin: 0 auto; background: white; border-radius: 16px; border: 1px solid #eee; overflow: hidden; }
+    .chat-header { padding: 18px 22px; border-bottom: 1px solid #f2f2f2; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .chat-header .name { font-weight: 800; font-size: 1.1rem; }
+    .chat-header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-btn { border: 1px solid #dbeafe; background: #eef6ff; color: #2b6aa6; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    .header-btn.unfollow { border-color: #ddd; background: #fff; color: #666; }
+    .header-link { text-decoration:none; color:#666; }
+    .chat-body { padding: 18px 22px; background: #fafafa; max-height: 60vh; overflow: auto; }
+    .msg { display: flex; margin-bottom: 10px; align-items: flex-end; gap: 8px; }
+    .msg.me { justify-content: flex-end; }
+    .msg-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; background: #ddd; }
+    .bubble { max-width: 70%; padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px solid #eee; color: #333; }
+    .msg.me .bubble { background: #eef6ff; border-color: #c7dcf3; }
+    .meta { font-size: 12px; color: #aaa; margin-top: 4px; }
+    .chat-form { padding: 14px 22px; border-top: 1px solid #f2f2f2; display: flex; gap: 10px; }
+    .chat-input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 12px; }
+    .chat-send { padding: 12px 18px; border: none; border-radius: 12px; background: var(--primary-color); color: white; font-weight: 800; cursor: pointer; }
+{% endblock %}
+
+{% block content %}
+<div class="chat-page">
+    <div class="chat-header">
+        <div class="name">Chat with {{ other_user.username }}</div>
+        <div class="chat-header-actions">
+            {% if can_send %}
+                <form method="post" action="{{ url_for('unfollow_user', username=other_user.username) }}" style="display:inline;">
+                    <input type="hidden" name="next" value="{{ url_for('chat', user_id=other_user.user_id) }}">
+                    <button class="header-btn unfollow" type="submit">Unfollow</button>
+                </form>
+            {% else %}
+                <form method="post" action="{{ url_for('follow_user', username=other_user.username) }}" style="display:inline;">
+                    <input type="hidden" name="next" value="{{ url_for('chat', user_id=other_user.user_id) }}">
+                    <button class="header-btn" type="submit">Follow</button>
+                </form>
+            {% endif %}
+            <a href="{{ url_for('notifications') }}" class="header-link">Back</a>
+        </div>
+    </div>
+    <div class="chat-body">
+        {% for m in messages %}
+            <div class="msg {{ 'me' if m.sender_id == current_user.user_id else '' }}">
+                {% if m.sender_id != current_user.user_id %}
+                    <a href="{{ url_for('user_profile', username=m.sender.username) }}">
+                        <img class="msg-avatar" src="{{ url_for('static', filename='avatars/' + (m.sender.avatar or 'default_avatar.png')) }}" alt="{{ m.sender.username }}">
+                    </a>
+                {% endif %}
+                <div class="bubble">
+                    <div>{{ m.content }}</div>
+                    <div class="meta">{{ m.created_at.strftime('%m-%d %H:%M') if m.created_at else '' }}</div>
+                </div>
+                {% if m.sender_id == current_user.user_id %}
+                    <a href="{{ url_for('user_profile', username=m.sender.username) }}">
+                        <img class="msg-avatar" src="{{ url_for('static', filename='avatars/' + (m.sender.avatar or 'default_avatar.png')) }}" alt="{{ m.sender.username }}">
+                    </a>
+                {% endif %}
+            </div>
+        {% else %}
+            <div style="text-align:center; color:#bbb; padding: 30px;">No messages yet.</div>
+        {% endfor %}
+    </div>
+    <form class="chat-form" method="POST">
+        {% if can_send %}
+            <input class="chat-input" type="text" name="content" placeholder="Type a message..." required>
+            <button class="chat-send" type="submit">Send</button>
+        {% else %}
+            <input class="chat-input" type="text" name="content" placeholder="Follow this user to send messages." disabled>
+            <button class="chat-send" type="submit" disabled style="opacity:0.6; cursor:not-allowed;">Send</button>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
